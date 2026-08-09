@@ -1,6 +1,6 @@
 {
   "name": "opencode-adversarial-cooperation",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Adversarial cooperation plugin for OpenCode - dialectical Actor-Critic TDD workflow based on Block AI research",
   "type": "module",
   "main": "dist/index.js",
