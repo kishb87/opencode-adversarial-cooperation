@@ -313,6 +313,10 @@ Create `opencode-adversarial-cooperation.json` in your project root:
     "architect": "anthropic/claude-sonnet-4-6",
     "researcher": "anthropic/claude-sonnet-4-6"
   },
+  "thinking": {
+    "critic": "high",
+    "orchestrator": "medium"
+  },
   "workflow": {
     "maxRetries": 3,
     "testCommand": "npm test"
@@ -335,6 +339,233 @@ Create `opencode-adversarial-cooperation.json` in your project root:
 }
 ```
 
+Thinking levels are configured per agent with `low`, `medium`, `high`, or `xhigh`.
+The plugin applies the setting as OpenCode's `reasoningEffort` option only when the
+selected model reports reasoning support. Otherwise, the setting is ignored.
+
+## Examples
+
+### Example 1: REST API Project
+
+```bash
+> /tdd-init
+> /architect-full "Build a REST API for a blog platform with user authentication, posts, comments, and tags. Use Node.js, Fastify, PostgreSQL, and JWT authentication."
+
+# Generates:
+# - PRD with user personas and features (500 lines)
+# - Technical spec (3000 lines across 8 files)
+# - Test spec (1500 lines across 4 files)
+# - Agent spec (200 lines)
+# - 25 task files
+
+> /tdd-start
+
+# Orchestrator runs:
+# TDD_001: Database schema setup
+# TDD_002: User model with validation
+# TDD_003: User repository with CRUD
+# TDD_004: JWT utility functions
+# TDD_005: Authentication middleware
+# ... continues through all 25 tasks
+```
+
+### Example 2: CLI Tool Project
+
+```bash
+> /tdd-init
+> /architect-full "Build a CLI tool for managing development environments. It should support multiple languages (Node, Python, Go), version switching, and environment variables. Use Node.js and Commander.js."
+
+# Generates:
+# - PRD focused on CLI features (400 lines)
+# - Technical spec (1800 lines across 5 files)
+#   * No database section (not in PRD)
+#   * No API endpoints (not in PRD)
+#   * Focus on CLI commands, configuration
+# - Test spec (800 lines across 3 files)
+#   * Unit tests for commands
+#   * Integration tests for version switching
+#   * No API tests (not applicable)
+# - 15 task files
+
+> /tdd-start
+```
+
+### Example 3: Frontend Library
+
+```bash
+> /tdd-init
+> /architect-full "Build a React component library for data visualization. Include charts (bar, line, pie), tables, and data export. Use React 18, TypeScript, and D3.js for rendering."
+
+# Generates:
+# - PRD for component library (350 lines)
+# - Technical spec (2200 lines across 6 files)
+#   * Component APIs
+#   * TypeScript types
+#   * D3 integration patterns
+#   * No backend (not in PRD)
+# - Test spec (1200 lines across 3 files)
+#   * Component tests with Testing Library
+#   * Visual regression tests
+#   * No API tests
+# - 18 task files
+
+> /tdd-start
+```
+
+## Key Features
+
+### ✅ PRD-Driven Documentation
+
+The Architect never injects requirements. If your PRD doesn't mention a database, the spec won't include database schemas. If it doesn't mention APIs, there won't be API documentation. Everything derives from what YOU specify.
+
+### ✅ Research-Informed Implementation
+
+Task files include concrete implementation guidance from research:
+- Code patterns from official docs
+- Common gotchas to avoid
+- Best practices from the community
+- Integration examples
+
+### ✅ True TDD Enforcement
+
+The Actor and Critic enforce genuine Test-Driven Development:
+- Tests written BEFORE implementation
+- Red → Green → Refactor cycle
+- Comprehensive test coverage
+- Independent validation
+
+### ✅ Scalable Documentation
+
+Multi-file, numbered chunks prevent timeouts:
+- Small projects: 3-5 files (2000 lines)
+- Large projects: 20-30 files (15000 lines)
+- Each file ~500 lines (fast generation)
+
+### ✅ Parallel Research
+
+Multiple researchers work simultaneously:
+- 10 libraries → 10 parallel researchers
+- Each completes in 30-60 seconds
+- Total research time: ~1 minute (not 10)
+
+### ✅ Fresh Context
+
+Actor and Critic start with clean slate every time:
+- No accumulated bias
+- No conversation history baggage
+- Independent thinking
+- Objective validation
+
+### ✅ Real-Time Task Tracking
+
+Orchestrator maintains a visible todo list in the UI:
+- See all tasks at a glance (pending, in progress, completed)
+- Watch progress in real-time as tasks complete
+- Know exactly which task is being worked on
+- Visual feedback throughout the entire workflow
+
+## Best Practices
+
+### 1. Review Documentation Before Implementation
+
+Always review generated docs and make adjustments:
+```bash
+# Generate step-by-step for review
+> /tdd/prd "Description"
+# Review and edit .context/prd.md
+
+> /tdd/spec
+# Review and edit .context/spec/
+
+> /tdd/tasks
+# Review and edit tasks/
+```
+
+### 2. Use Specific Requirements
+
+Be specific in your project description:
+```bash
+# ❌ Too vague
+> /architect-full "Build a web app"
+
+# ✅ Specific
+> /architect-full "Build a REST API for task management with JWT authentication, PostgreSQL database, CRUD operations, and user roles (admin, user). Use Node.js and Fastify."
+```
+
+### 3. Check Task Dependencies
+
+Review task dependencies before starting:
+```bash
+# Look at tasks/ files
+# Ensure dependency order makes sense
+# Adjust if needed before /tdd-start
+```
+
+### 4. Monitor Progress
+
+Check status regularly:
+```bash
+> /tdd-status
+
+# Shows:
+# - Current task
+# - Completed tasks (15/30)
+# - Failed tasks
+# - Current attempt (1/3)
+```
+
+### 5. Review Critic Feedback
+
+If tasks fail validation, review feedback:
+```bash
+# Check state for last feedback
+> cat .tdd/state.json | grep last_critic_feedback
+
+# Understand what needs fixing
+# Actor will retry with feedback incorporated
+```
+
+## Troubleshooting
+
+### Task Keeps Failing Validation
+
+**Problem**: Task fails 3 times and moves to failed_tasks
+
+**Solutions**:
+1. Review `.tdd/state.json` for `last_critic_feedback`
+2. Check if task requirements are too ambitious
+3. Manually fix the code and mark task complete
+4. Adjust task file requirements if needed
+
+### Documentation Generation Times Out
+
+**Problem**: Spec or test generation fails partway through
+
+**Solutions**:
+1. System uses numbered chunks—this shouldn't happen
+2. If it does, check file sizes in `.context/spec/` or `.context/test/`
+3. Continue generation by calling command again
+4. System will resume from last numbered file
+
+### Research Takes Too Long
+
+**Problem**: Research phase seems stuck
+
+**Solutions**:
+1. Check that researchers are running in parallel
+2. Verify Context7 access is working
+3. Researchers should complete in 1-2 minutes total
+4. Check individual research files in `.context/research/`
+
+### Tests Passing But Critic Says NO
+
+**Problem**: Actor says tests pass, Critic disagrees
+
+**Solutions**:
+1. Check test output in handoff document
+2. Verify test scope in task file matches actual tests
+3. Ensure test command in state.json is correct
+4. Run tests manually to verify
 Config file search order:
 1. `{project}/opencode-adversarial-cooperation.json` (highest priority)
 2. `{project}/.opencode/opencode-adversarial-cooperation.json`

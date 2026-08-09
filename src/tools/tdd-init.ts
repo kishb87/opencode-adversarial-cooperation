@@ -164,6 +164,7 @@ Run \`tdd_status\` to check current progress.`
               architect: "anthropic/claude-sonnet-4-6",
               researcher: "anthropic/claude-sonnet-4-6",
             },
+            thinking: {},
             workflow: {
               testCommand: testCommands[projectType],
               tasksDir: ".context/tasks",
@@ -204,6 +205,7 @@ ${dir}/
 
 Edit \`opencode-adversarial-cooperation.json\` to customize:
 - **Model assignments**: Uncomment and set model names for actor, critic, etc.
+- **Thinking levels**: Set per-agent levels (\`low\`, \`medium\`, \`high\`, or \`xhigh\`) for reasoning-capable models.
 - **Test command**: Override the default test command
 - **Workflow settings**: Adjust retries, auto-validate, etc.
 
