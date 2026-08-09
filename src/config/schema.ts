@@ -22,7 +22,13 @@ const ModelsSchema = z.object({
   researcher: z.string().optional(),
 })
 
-export const ThinkingLevelSchema = z.enum(["low", "medium", "high", "xhigh"])
+export const ThinkingLevelSchema = z.enum([
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max",
+])
 
 export const ThinkingSchema = z.object({
   /** Thinking level for Actor requests, when its model supports reasoning */

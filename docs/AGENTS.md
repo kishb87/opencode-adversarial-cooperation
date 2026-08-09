@@ -175,7 +175,8 @@ This ensures unbiased validation based purely on objective test results.
 ### Thinking Level Overrides
 
 Thinking levels are configured per agent. OpenCode receives the setting only when
-the selected model supports reasoning; otherwise it is ignored.
+the selected model supports reasoning; otherwise it is ignored. Supported levels
+are `low`, `medium`, `high`, `xhigh`, and `max`.
 
 ```json
 {
