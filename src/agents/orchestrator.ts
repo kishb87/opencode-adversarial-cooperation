@@ -19,13 +19,7 @@ export const orchestratorAgent = (config: TDDConfig) => ({
   mode: "primary" as const,
   model: config.models?.orchestrator, // undefined = use session model
   temperature: 0.2,
-  tools: {
-    bash: true,
-    write: true,
-    edit: true,
-    read: true,
-    todo: true,
-  },
+  // No tools restriction -- inherits all available tools (built-in + MCP)
   permission: {
     bash: "allow" as const,
     edit: "allow" as const,

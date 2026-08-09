@@ -7,11 +7,11 @@ import type { PluginInput, ToolDefinition } from "@opencode-ai/plugin"
  * Initializes the TDD project structure:
  * - .context/ - Foundational documents (PRD, spec, test spec, agent spec, tasks)
  * - .tdd/ - Workflow state (gitignored)
- * - opencode-plus.json - Plugin configuration
+ * - opencode-adversarial-cooperation.json - Plugin configuration
  */
 export const tddInitTool = ($: PluginInput["$"], directory: any): ToolDefinition =>
   tool({
-    description: `Initialize TDD project structure with .context/, .tdd/, and opencode-plus.json config.
+    description: `Initialize TDD project structure with .context/, .tdd/, and opencode-adversarial-cooperation.json config.
 Creates initial state.json for workflow tracking.
 Safe to run multiple times - won't overwrite existing files.`,
     args: {
@@ -154,15 +154,15 @@ Run \`tdd_status\` to check current progress.`
 
         // Create config file if it doesn't exist
         try {
-          await $`test -f ${dir}/opencode-plus.json`
+          await $`test -f ${dir}/opencode-adversarial-cooperation.json`
         } catch {
           const configContent = {
             models: {
-              // actor: "claude-3-opus",
-              // critic: "gpt-4",
-              // orchestrator: "claude-3-sonnet",
-              // architect: "claude-3-opus",
-              // researcher: "gpt-3.5-turbo",
+              actor: "anthropic/claude-sonnet-4-6",
+              critic: "anthropic/claude-opus-4-6",
+              orchestrator: "anthropic/claude-sonnet-4-6",
+              architect: "anthropic/claude-sonnet-4-6",
+              researcher: "anthropic/claude-sonnet-4-6",
             },
             thinking: {},
             workflow: {
@@ -170,7 +170,7 @@ Run \`tdd_status\` to check current progress.`
               tasksDir: ".context/tasks",
             },
           }
-          await $`echo ${JSON.stringify(configContent, null, 2)} > ${dir}/opencode-plus.json`
+          await $`echo ${JSON.stringify(configContent, null, 2)} > ${dir}/opencode-adversarial-cooperation.json`
         }
 
         return `✅ TDD project initialized successfully!
@@ -192,7 +192,7 @@ ${dir}/
 ├── .tdd/
 │   ├── state.json      # Workflow state
 │   └── test-mapping.json
-├── opencode-plus.json  # Plugin config (model overrides, etc.)
+├── opencode-adversarial-cooperation.json  # Plugin config (model overrides, etc.)
 └── .gitignore          # Updated to ignore .tdd/
 \`\`\`
 
@@ -203,7 +203,7 @@ ${dir}/
 
 ## Configuration
 
-Edit \`opencode-plus.json\` to customize:
+Edit \`opencode-adversarial-cooperation.json\` to customize:
 - **Model assignments**: Uncomment and set model names for actor, critic, etc.
 - **Thinking levels**: Set per-agent levels (\`low\`, \`medium\`, \`high\`, or \`xhigh\`) for reasoning-capable models.
 - **Test command**: Override the default test command

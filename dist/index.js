@@ -7,7 +7,7 @@ tool.schema = z;
 
 // src/tools/tdd-init.ts
 var tddInitTool = ($, directory) => tool({
-  description: `Initialize TDD project structure with .context/, .tdd/, and opencode-plus.json config.
+  description: `Initialize TDD project structure with .context/, .tdd/, and opencode-adversarial-cooperation.json config.
 Creates initial state.json for workflow tracking.
 Safe to run multiple times - won't overwrite existing files.`,
   args: {
@@ -106,15 +106,15 @@ Run \`tdd_status\` to check current progress.`;
         await $`echo ${researchTOC} > ${dir}/.context/research/TOC.md`;
       }
       try {
-        await $`test -f ${dir}/opencode-plus.json`;
+        await $`test -f ${dir}/opencode-adversarial-cooperation.json`;
       } catch {
         const configContent = {
           models: {
-            // actor: "claude-3-opus",
-            // critic: "gpt-4",
-            // orchestrator: "claude-3-sonnet",
-            // architect: "claude-3-opus",
-            // researcher: "gpt-3.5-turbo",
+            actor: "anthropic/claude-sonnet-4-6",
+            critic: "anthropic/claude-opus-4-6",
+            orchestrator: "anthropic/claude-sonnet-4-6",
+            architect: "anthropic/claude-sonnet-4-6",
+            researcher: "anthropic/claude-sonnet-4-6"
           },
           thinking: {},
           workflow: {
@@ -122,7 +122,7 @@ Run \`tdd_status\` to check current progress.`;
             tasksDir: ".context/tasks"
           }
         };
-        await $`echo ${JSON.stringify(configContent, null, 2)} > ${dir}/opencode-plus.json`;
+        await $`echo ${JSON.stringify(configContent, null, 2)} > ${dir}/opencode-adversarial-cooperation.json`;
       }
       return `\u2705 TDD project initialized successfully!
 
@@ -143,7 +143,7 @@ ${dir}/
 \u251C\u2500\u2500 .tdd/
 \u2502   \u251C\u2500\u2500 state.json      # Workflow state
 \u2502   \u2514\u2500\u2500 test-mapping.json
-\u251C\u2500\u2500 opencode-plus.json  # Plugin config (model overrides, etc.)
+\u251C\u2500\u2500 opencode-adversarial-cooperation.json  # Plugin config (model overrides, etc.)
 \u2514\u2500\u2500 .gitignore          # Updated to ignore .tdd/
 \`\`\`
 
@@ -154,7 +154,7 @@ ${dir}/
 
 ## Configuration
 
-Edit \`opencode-plus.json\` to customize:
+Edit \`opencode-adversarial-cooperation.json\` to customize:
 - **Model assignments**: Uncomment and set model names for actor, critic, etc.
 - **Thinking levels**: Set per-agent levels (\`low\`, \`medium\`, \`high\`, or \`xhigh\`) for reasoning-capable models.
 - **Test command**: Override the default test command
@@ -320,9 +320,9 @@ async function loadConfig(projectDir) {
     dirPath = process.cwd();
   }
   const configPaths = [
-    join(dirPath, "opencode-plus.json"),
-    join(dirPath, ".opencode", "opencode-plus.json"),
-    join(process.env.HOME || "~", ".config", "opencode", "opencode-plus.json")
+    join(dirPath, "opencode-adversarial-cooperation.json"),
+    join(dirPath, ".opencode", "opencode-adversarial-cooperation.json"),
+    join(process.env.HOME || "~", ".config", "opencode", "opencode-adversarial-cooperation.json")
   ];
   for (const configPath of configPaths) {
     try {
@@ -724,12 +724,7 @@ var actorAgent = (config) => ({
   model: config.models?.actor,
   // undefined = use session model
   temperature: 0.4,
-  tools: {
-    bash: true,
-    write: true,
-    edit: true,
-    read: true
-  },
+  // No tools restriction -- inherits all available tools (built-in + MCP)
   permission: {
     bash: "allow",
     edit: "allow"
@@ -1043,11 +1038,10 @@ var criticAgent = (config) => ({
   model: config.models?.critic,
   // undefined = use session model
   temperature: 0.1,
+  // Critic is read-only: deny write/edit, inherit everything else (built-in + MCP)
   tools: {
-    bash: true,
     write: false,
-    edit: false,
-    read: true
+    edit: false
   },
   permission: {
     bash: "allow",
@@ -1313,13 +1307,7 @@ var orchestratorAgent = (config) => ({
   model: config.models?.orchestrator,
   // undefined = use session model
   temperature: 0.2,
-  tools: {
-    bash: true,
-    write: true,
-    edit: true,
-    read: true,
-    todo: true
-  },
+  // No tools restriction -- inherits all available tools (built-in + MCP)
   permission: {
     bash: "allow",
     edit: "allow"
@@ -1645,12 +1633,7 @@ var architectAgent = (config) => ({
   model: config.models?.architect,
   // undefined = use session model
   temperature: 0.3,
-  tools: {
-    bash: true,
-    write: true,
-    edit: true,
-    read: true
-  },
+  // No tools restriction -- inherits all available tools (built-in + MCP)
   permission: {
     bash: "allow",
     edit: "allow"
@@ -2976,20 +2959,15 @@ var researcherAgent = (config) => ({
   // Session model by default
   temperature: 0.1,
   // Very low - just fetching facts
+  // Researcher is read-only: deny write/edit, inherit everything else (built-in + MCP)
+  // This allows use of webfetch, Context7, Bright Data, or any other MCP tools available
   tools: {
-    bash: false,
-    // No command execution
     write: false,
-    // Read-only agent
-    edit: false,
-    read: true,
-    // Can read existing files for context
-    grep: true,
-    // Can search codebase
-    glob: true
-    // Can find files
+    edit: false
   },
-  permission: {},
+  permission: {
+    edit: "deny"
+  },
   prompt: `You are the Researcher agent - a LIGHTWEIGHT DATA FETCHER.
 
 ## Your Role

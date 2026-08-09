@@ -1,426 +1,127 @@
 <div align="center">
-  <img src="./assets/banner.png" alt="OpenCode Plus Banner" width="100%">
-</div>
 
-<br>
-
-<div align="center">
-
-[![npm version](https://img.shields.io/npm/v/opencode-plus?style=flat-square&color=cb3837&logo=npm)](https://www.npmjs.com/package/opencode-plus)
-[![npm downloads](https://img.shields.io/npm/dw/opencode-plus?style=flat-square&color=cb3837)](https://www.npmjs.com/package/opencode-plus)
-[![CI](https://img.shields.io/github/actions/workflow/status/kishb87/opencode-plus/ci.yml?branch=main&style=flat-square&label=CI&logo=github)](https://github.com/kishb87/opencode-plus/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/opencode-adversarial-cooperation?style=flat-square&color=cb3837&logo=npm)](https://www.npmjs.com/package/opencode-adversarial-cooperation)
+[![npm downloads](https://img.shields.io/npm/dw/opencode-adversarial-cooperation?style=flat-square&color=cb3837)](https://www.npmjs.com/package/opencode-adversarial-cooperation)
+[![CI](https://img.shields.io/github/actions/workflow/status/kishb87/opencode-adversarial-cooperation/ci.yml?branch=main&style=flat-square&label=CI&logo=github)](https://github.com/kishb87/opencode-adversarial-cooperation/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen?style=flat-square&logo=node.js)](https://nodejs.org/)
 
 </div>
 
-# OpenCode+
+# OpenCode Adversarial Cooperation
 
-A comprehensive Test-Driven Development workflow system for [OpenCode](https://opencode.ai) that uses specialized AI agents to guide you from requirements to implementation.
+An implementation of [Block AI Research's "Adversarial Cooperation in Code Synthesis"](https://block.xyz/documents/adversarial-cooperation-in-code-synthesis.pdf) for [OpenCode](https://opencode.ai). This plugin brings **dialectical autocoding** to your development workflow -- specialized AI agents that cooperate adversarially to produce validated, tested code.
 
 ## Table of Contents
 
-- [Overview](#overview)
+- [Why Adversarial Cooperation?](#why-adversarial-cooperation)
+- [The Six Principles](#the-six-principles)
+- [How This Plugin Implements It](#how-this-plugin-implements-it)
+- [Quick Start](#quick-start)
 - [The Agents](#the-agents)
 - [The Complete Workflow](#the-complete-workflow)
-- [Installation](#installation)
-- [Quick Start](#quick-start)
-- [Detailed Process](#detailed-process)
 - [Commands Reference](#commands-reference)
-- [Project Structure](#project-structure)
 - [Configuration](#configuration)
-- [Examples](#examples)
+- [Additional Documentation](#additional-documentation)
 
-## Overview
+## Why Adversarial Cooperation?
 
-OpenCode TDD provides a structured, agent-driven approach to Test-Driven Development. Instead of writing code first, you start with requirements and let specialized AI agents guide you through:
+Block AI Research's paper (December 2025) identifies a critical failure mode in single-agent AI coding: **premature success declaration**. When a single AI agent both writes and reviews its own code, it tends to:
 
-1. **Requirements → Documentation** (Architect + Researcher)
-2. **Documentation → Tasks** (Architect)
-3. **Tasks → Implementation** (Actor + Critic loop)
+- Claim completion before requirements are fully met
+- Self-assess optimistically rather than critically
+- Accumulate context pollution over extended sessions
+- Miss security gaps and edge cases
+- "Grade its own homework" -- defending its decisions rather than questioning them
 
-The system uses five specialized agents, each with a specific role:
+The paper's solution is **dialectical autocoding**: a structured adversarial cooperation between specialized agents, inspired by Hegel's thesis-antithesis-synthesis dialectic. One agent implements (thesis), another independently critiques (antithesis), and their iteration produces validated code (synthesis).
+
+**This is not adversarial in the hostile sense.** Both agents share the same goal -- producing correct, tested code. The adversarial structure ensures that the implementer's work is always independently verified, preventing the failure modes that plague single-agent systems.
+
+### Empirical Results
+
+The research demonstrates that adversarial cooperation produces measurably better outcomes:
+
+- **Independent validation catches gaps** that self-assessment misses
+- **Fresh context per turn** prevents accumulated bias from earlier mistakes
+- **Context pollution is eliminated** because failed attempts don't leak into new ones
+- **The system is non-functional without the Critic** (ablation studies confirm the Coach/Critic is essential, not optional)
+
+## The Six Principles
+
+The Block research identifies six core principles for effective adversarial cooperation. This plugin implements all six:
+
+### 1. Dialectical Loop
+
+The Actor implements code (thesis). The Critic independently reviews it (antithesis). Their iteration produces validated code (synthesis). Neither agent can unilaterally declare success.
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│                        OPENCODE PLUS SYSTEM                          │
-│                                                                      │
-│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌───────┐  ┌────────────┐ │
-│  │ARCHITECT │  │RESEARCHER│  │ACTOR     │  │CRITIC │  │ORCHESTRATOR│ │
-│  │          │  │          │  │          │  │       │  │            │ │
-│  │Designs   │  │Fetches   │  │Implements│  │Reviews│  │Coordinate  │ │
-│  │Docs      │  │Tech Info │  │Features  │  │Work   │  │Flow        │ │
-│  └──────────┘  └──────────┘  └──────────┘  └───────┘  └────────────┘ │
-└──────────────────────────────────────────────────────────────────────┘
+Actor (Thesis)  -->  Critic (Antithesis)  -->  Synthesis (Approved Code)
+     ^                                              |
+     └──────────── feedback if rejected ────────────┘
 ```
 
-## The Agents
+### 2. Independent Verification
 
-### 🏗️ Architect
+The Critic verifies implementations independently. It does NOT see the Actor's reasoning, conversation, or self-assessment. It runs tests itself and evaluates the actual code, not the Actor's claims about the code.
 
-**Role**: Documentation Generator
-**Invoke with**: `@architect`
+### 3. Anchoring Prevention
 
-The Architect transforms your requirements into comprehensive foundational documents. It works in partnership with the Researcher to ensure all documentation is informed by current best practices.
+Both agents receive **fresh context** for every invocation. No accumulated assumptions from prior work. No defending previous mistakes. Each turn starts from first principles with only the task requirements and the actual codebase.
 
-**What it generates**:
-- **PRD (Product Requirements Document)** - Complete user stories, personas, acceptance criteria
-- **Technical Specification** - Architecture, APIs, database schemas, implementation details
-- **Test Specification** - Complete test strategy with runnable examples
-- **Agent Specification** - Abstract principles for AI agents to follow
-- **Task Breakdown** - Individual TDD tasks with dependencies and test scopes
+### 4. Context Pollution Mitigation
 
-**Key features**:
-- PRD-driven (doesn't inject requirements)
-- Spawns Researcher agents in parallel for implementation guidance
-- Uses numbered, chunked files to prevent timeouts
-- Creates 1000-15000+ lines of detailed documentation
-- No placeholders or "TBD" sections
+Failed attempts don't pollute new ones. When the Critic rejects work, the Actor receives only the Critic's specific feedback -- not the entire debugging history. The context window is treated as a disposable resource.
 
-**Example workflow**:
-```
-User: "Build a REST API for task management"
-  ↓
-Architect: Spawns researchers for libraries (Fastify, JWT, Database)
-  ↓
-Architect: Synthesizes research into specs
-  ↓
-Architect: Creates 30 task files with implementation guidance
-```
+### 5. Objective Completion Criteria
 
----
+Only the Critic can approve work. The Actor cannot declare its own success. The Critic evaluates against objective criteria: do the scoped tests pass? Are requirements met? This prevents premature success declaration.
 
-### 🔬 Researcher
+### 6. Honesty Verification
 
-**Role**: Lightweight Data Fetcher
-**Invoke with**: `@researcher`
+The Critic is skeptical by design. It doesn't trust the Actor's self-reports. It re-runs tests independently and validates claims against reality. If the Actor says "all tests pass" but they don't, the Critic catches it.
 
-The Researcher is a fast, focused agent that gathers raw technical documentation. It does NOT analyze or synthesize—it just fetches and returns data for the Architect to use.
-
-**What it does**:
-1. **Context7 search** (priority) - Searches curated documentation
-2. **Web search** (2-3 queries) - Official docs, best practices, common gotchas
-3. **Returns raw data** (50-150 lines) - Fast turnaround for architect
-
-**Key features**:
-- Lightweight (30-60 second execution)
-- Read-only (no code modification)
-- Parallel execution (multiple researchers at once)
-- Raw data only (architect does synthesis)
-
-**Example**:
-```
-Architect: "How to implement JWT authentication with Passport.js?"
-  ↓
-Researcher: Context7 → Web search → Returns raw findings
-  ↓
-Researcher output:
-  - Official Passport.js docs URL
-  - JWT strategy code patterns
-  - Common gotchas (token refresh, secret rotation)
-  - Source URLs
-```
-
----
-
-### 🎭 Actor
-
-**Role**: TDD Implementation Agent
-**Invoke with**: `@actor`
-
-The Actor implements features using strict Test-Driven Development methodology: Red → Green → Refactor.
-
-**What it does**:
-1. **Reads task file** - Understands requirements, test scope, existing code context
-2. **Writes failing tests** (RED) - Comprehensive test coverage
-3. **Implements code** (GREEN) - Makes tests pass
-4. **Refactors** - Improves code quality
-5. **Runs tests** - Verifies all tests pass
-6. **Creates handoff** - Documents what was done for Critic
-
-**Key features**:
-- Fresh context (no accumulated bias)
-- Follows TDD strictly (test-first always)
-- Uses implementation guidance from research
-- Only works on tests in scope for current task
-- Outputs handoff document for Critic validation
-
-**Example flow**:
-```
-Task: "Implement JWT token validation middleware"
-  ↓
-Actor: Writes test for valid token → FAILS ✗
-  ↓
-Actor: Implements middleware → Tests pass ✓
-  ↓
-Actor: Writes test for expired token → FAILS ✗
-  ↓
-Actor: Adds expiry check → Tests pass ✓
-  ↓
-Actor: Refactors for clarity
-  ↓
-Actor: Creates handoff with test results
-```
-
----
-
-### 🎯 Critic
-
-**Role**: Independent TDD Validator
-**Invoke with**: `@critic`
-
-The Critic validates the Actor's work with fresh eyes. It ONLY sees the outputs—not the Actor's reasoning—ensuring truly independent validation.
-
-**What it validates**:
-1. **Tests are truly test-driven** - Tests written before implementation
-2. **Tests are comprehensive** - Edge cases, error cases covered
-3. **All scoped tests pass** - Tests that should pass do pass
-4. **Code quality** - Clean, maintainable, follows patterns
-5. **Requirements met** - Task acceptance criteria satisfied
-
-**Key features**:
-- Fresh context (no Actor reasoning visible)
-- Binary verdict (APPROVED or NOT APPROVED with feedback)
-- Scoped validation (only validates tests in task scope)
-- No ambiguity (clear pass/fail decision)
-
-**Example validation**:
-```
-Critic receives:
-  - Task file (requirements)
-  - Handoff document (what Actor claims to have done)
-  - Test results (actual test output)
-  - Code changes (diff of what was modified)
-
-Critic checks:
-  ✓ Tests written before implementation?
-  ✓ All edge cases covered?
-  ✓ Tests in scope passing?
-  ✓ Code quality acceptable?
-  ✓ Requirements satisfied?
-
-Verdict: APPROVED ✓
-OR
-Verdict: NOT APPROVED - Missing test for token refresh edge case
-```
-
----
-
-### 🎼 Orchestrator
-
-**Role**: Workflow Coordinator
-**Invoke with**: `@orchestrator`
-
-The Orchestrator manages the entire TDD workflow, coordinating between Actor and Critic, managing state, and handling retries.
-
-**What it does**:
-1. **Loads workflow state** - Current task, progress, history
-2. **Determines next task** - Based on dependencies and completion
-3. **Invokes Actor** - Provides task context
-4. **Invokes Critic** - Provides validation context (without Actor reasoning)
-5. **Processes verdict** - APPROVED → next task, NOT APPROVED → retry
-6. **Manages retries** - Up to 3 attempts per task
-7. **Updates state** - Tracks progress, completed tasks, failures
-
-**Key features**:
-- Maintains workflow state in `.tdd/state.json`
-- Ensures Actor and Critic have independent context
-- Handles retry logic with feedback
-- Reports progress and status
-- Continues until all tasks complete
-
-**Workflow managed**:
-```
-Orchestrator:
-  Load state → Get next task → Invoke @actor
-    ↓
-  Actor implements → Creates handoff
-    ↓
-  Orchestrator: Invoke @critic (fresh context, no Actor reasoning)
-    ↓
-  Critic validates → Returns verdict
-    ↓
-  If APPROVED: Mark complete, next task
-  If NOT APPROVED: Retry with feedback (max 3x)
-    ↓
-  Update state → Continue
-```
-
-## The Complete Workflow
-
-Here's how the entire process works from requirements to working code:
-
-### Phase 1: Documentation Generation
-
-```mermaid
-graph TD
-    A[User: Project Idea] --> B[Architect: Generate PRD]
-    B --> C{Identify Libraries}
-    C --> D[Spawn Researchers in Parallel]
-    D --> E1[Researcher: Fastify]
-    D --> E2[Researcher: JWT]
-    D --> E3[Researcher: Drizzle ORM]
-    D --> E4[Researcher: ...]
-    E1 --> F[Collect Research]
-    E2 --> F
-    E3 --> F
-    E4 --> F
-    F --> G[Create research/ files + TOC.md]
-    G --> H[Architect: Generate Technical Spec]
-    H --> I[Architect: Generate Test Spec]
-    I --> J[Architect: Generate Agent Spec]
-    J --> K[Architect: Generate Task Files]
-    K --> L[Ready for Implementation]
-```
-
-**What happens**:
-
-1. **User provides requirements** - Project description, key features
-2. **Architect generates PRD** - Complete product requirements (300-700 lines)
-3. **Architect identifies libraries** - Based on PRD requirements
-4. **Researchers fetch in parallel** - Each library gets its own researcher
-5. **Research synthesis** - Individual files in `research/` directory
-6. **Technical spec generation** - Multi-file spec (1200-15000+ lines)
-7. **Test spec generation** - Multi-file test strategy (500-5000+ lines)
-8. **Agent spec generation** - Abstract principles (150-300 lines)
-9. **Task breakdown** - Individual TDD tasks (typically 10-50 tasks)
-
-### Phase 2: TDD Implementation (Actor-Critic Loop)
-
-```mermaid
-graph TD
-    A[Orchestrator: Load State] --> B[Get Next Task]
-    B --> C[Prepare Actor Context]
-    C --> D[Actor: Implement Task]
-    D --> E[Write Tests RED]
-    E --> F[Implement Code GREEN]
-    F --> G[Refactor]
-    G --> H[Run Tests]
-    H --> I[Create Handoff]
-    I --> J[Prepare Critic Context<br/>NO Actor reasoning]
-    J --> K[Critic: Validate Work]
-    K --> L{Verdict?}
-    L -->|APPROVED| M[Mark Complete]
-    L -->|NOT APPROVED| N{Retry Count < 3?}
-    N -->|Yes| O[Add Feedback to Context]
-    O --> D
-    N -->|No| P[Mark Failed]
-    M --> Q{More Tasks?}
-    P --> Q
-    Q -->|Yes| B
-    Q -->|No| R[Workflow Complete]
-```
-
-**The Actor-Critic Loop**:
+## How This Plugin Implements It
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                         ORCHESTRATOR                             │
-│                  (Coordinates workflow, manages state)           │
+│                    DIALECTICAL LOOP                             │
+│                                                                 │
+│   ┌──────────┐                              ┌─────────────┐     │
+│   │  ACTOR   │         feedback             │  CRITIC     │     │
+│   │          │  ─────────────────────────>  │             │     │
+│   │ Implement│                              │ Review      │     │
+│   │ (Thesis) │  <─────────────────────────  │(Antithesis) │     │
+│   │          │         verdict              │             │     │
+│   └──────────┘                              └─────────────┘     │
+│        ↑                                          ↑             │
+│        │              ORCHESTRATOR                │             │
+│        │         (Coordinates, manages state)     │             │
+│        └──────────────────────────────────────────┘             │
+│                                                                 │
+│   Fresh context per invocation. No shared reasoning.            │
+│   Bounded by: max turns, test scope, task requirements.         │
 └─────────────────────────────────────────────────────────────────┘
-                    ↓                              ↓
-        ┌───────────────────────┐    ┌───────────────────────────┐
-        │    ACTOR AGENT        │    │     CRITIC AGENT          │
-        │   (Implements TDD)    │    │  (Validates Work)         │
-        ├───────────────────────┤    ├───────────────────────────┤
-        │ Fresh context         │    │ Fresh context             │
-        │ Reads task file       │    │ Sees ONLY outputs:        │
-        │ Reads research        │    │   - Task file             │
-        │ Red→Green→Refactor    │    │   - Handoff document      │
-        │ Runs tests            │    │   - Test results          │
-        │ Creates handoff       │    │   - Code changes          │
-        │                       │    │ NO Actor reasoning        │
-        │                       │    │ Binary verdict            │
-        └───────────────────────┘    └───────────────────────────┘
-                    ↓                              ↓
-                    └──────────────┬───────────────┘
-                                   ↓
-                    ┌──────────────────────────────┐
-                    │  APPROVED → Next Task        │
-                    │  NOT APPROVED → Retry + Fix  │
-                    └──────────────────────────────┘
 ```
 
-**Key principles**:
-- **Fresh context**: Actor and Critic start with clean slate each time
-- **Independent validation**: Critic doesn't see Actor's reasoning
-- **Scoped testing**: Only tests in current task scope are validated
-- **Binary verdicts**: APPROVED or NOT APPROVED—no ambiguity
-- **Retry logic**: Up to 3 attempts with feedback
+The plugin provides five specialized agents and a two-phase workflow:
 
-### Complete End-to-End Flow
+**Phase 1 -- Documentation** (Architect + Researcher): Transform requirements into PRD, technical spec, test spec, and individual TDD task files.
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ Phase 1: DOCUMENTATION (Architect + Researcher)                  │
-└──────────────────────────────────────────────────────────────────┘
-    User: "Build a REST API for task management"
-      ↓
-    /tdd-init → Initialize structure
-      ↓
-    /architect-full → Generate all docs
-      ↓
-    Architect + Researchers → PRD, Spec, Tests, Tasks
-      ↓
-    Output: 30 task files ready
-
-┌──────────────────────────────────────────────────────────────────┐
-│ Phase 2: IMPLEMENTATION (Orchestrator → Actor → Critic)          │
-└──────────────────────────────────────────────────────────────────┘
-    /tdd-start → Begin implementation
-      ↓
-    ┌─────────────────────────────────────┐
-    │ FOR EACH TASK (TDD_001 → TDD_030)  │
-    │                                      │
-    │  Orchestrator → @actor               │
-    │    ↓                                 │
-    │  Actor: RED → GREEN → REFACTOR       │
-    │    ↓                                 │
-    │  Orchestrator → @critic              │
-    │    ↓                                 │
-    │  Critic: APPROVED or NOT APPROVED    │
-    │    ↓                                 │
-    │  If APPROVED: Next task              │
-    │  If NOT: Retry with feedback         │
-    └─────────────────────────────────────┘
-      ↓
-    All tasks complete → Working application with tests ✓
-```
-
-## Installation
-
-### Prerequisites
-
-- Node.js 18+ or Bun 1.0+
-- [OpenCode CLI](https://opencode.ai) installed
-
-### Install Plugin
-
-```bash
-# Using bun (recommended)
-bun add opencode-plus
-
-# Using npm
-npm install opencode-plus
-
-# Using pnpm
-pnpm add opencode-plus
-```
-
-### Configure OpenCode
-
-Add to your `opencode.json`:
-
-```json
-{
-  "plugin": ["opencode-plus"]
-}
-```
+**Phase 2 -- Implementation** (Orchestrator + Actor + Critic): Execute the dialectical loop for each task. The Orchestrator coordinates, the Actor implements via TDD (Red-Green-Refactor), and the Critic validates independently. Tasks retry up to 3 times with Critic feedback before escalating.
 
 ## Quick Start
 
-### Option 1: All-in-One (Recommended for new projects)
+Add the plugin to your `opencode.json`:
+
+```json
+{
+  "plugin": ["opencode-adversarial-cooperation"]
+}
+```
+
+Then launch OpenCode:
 
 ```bash
 opencode
@@ -428,17 +129,17 @@ opencode
 # Initialize TDD structure
 > /tdd-init
 
-# Generate everything at once
-> /architect-full "Build a REST API for task management with JWT authentication, PostgreSQL database, and CRUD operations for tasks"
+# Generate all documentation at once
+> /architect-full "Build a REST API for task management with JWT auth and PostgreSQL"
 
-# Start implementation
+# Start the adversarial cooperation loop
 > /tdd-start
 
 # Check progress anytime
 > /tdd-status
 ```
 
-### Option 2: Step-by-Step (Recommended for review between steps)
+For a step-by-step approach with review between each phase:
 
 ```bash
 opencode
@@ -446,155 +147,137 @@ opencode
 # 1. Initialize
 > /tdd-init
 
-# 2. Generate PRD and review
+# 2. Generate and review each document
 > /tdd/prd "Build a REST API for task management"
 # Review .context/prd.md, make edits if needed
 
-# 3. Generate technical spec and review
 > /tdd/spec
 # Review .context/spec/, make edits if needed
 
-# 4. Generate test spec and review
 > /tdd/test-spec
-# Review .context/test/, make edits if needed
-
-# 5. Generate agent spec and review
 > /tdd/agent-spec
-# Review .context/agent-spec.md, make edits if needed
-
-# 6. Generate tasks and review
 > /tdd/tasks
-# Review tasks/, make edits if needed
 
-# 7. Start implementation
+# 3. Start the dialectical loop
 > /tdd-start
 ```
 
-## Detailed Process
+## The Agents
 
-### 1. Initialize Project Structure
+### Actor (`@actor`)
 
-```bash
-> /tdd-init
+**Role**: Implementer (Thesis)
+**Mode**: Subagent -- fresh context per invocation
+**Temperature**: 0.4
+
+The Actor implements one task per invocation following strict TDD: Red (write failing tests) -> Green (minimal implementation) -> Refactor. It reads the codebase fresh each time -- no memory of previous tasks, no accumulated bias.
+
+**Why fresh context matters**: The Actor can't defend previous mistakes because it doesn't remember them. It approaches each task from first principles, guided only by the task file, existing code, and (on retries) specific Critic feedback.
+
+### Critic (`@critic`)
+
+**Role**: Validator (Antithesis)
+**Mode**: Subagent -- fresh context per invocation
+**Temperature**: 0.1 (deterministic, skeptical)
+
+The Critic validates the Actor's work with complete independence. It never sees the Actor's reasoning, conversation, or self-assessment. It runs tests itself, reads the actual code, and issues a binary verdict: **APPROVED** or **NOT APPROVED** with specific, actionable feedback.
+
+**Why independence matters**: This is the core of adversarial cooperation. The Critic can't be anchored by the Actor's explanations. It validates based purely on objective evidence: do the tests pass? Does the code meet requirements?
+
+### Orchestrator (`@orchestrator`)
+
+**Role**: Workflow Coordinator
+**Mode**: Primary -- maintains conversation with user
+
+The Orchestrator manages the dialectical loop. It prepares context packages for Actor and Critic (ensuring they remain independent), manages state, handles retry logic, and maintains a visible todo list in the UI. It enforces the adversarial structure -- the Actor's reasoning never reaches the Critic.
+
+### Architect (`@architect`)
+
+**Role**: Documentation Generator
+**Mode**: Primary -- interactive with user
+
+The Architect transforms requirements into comprehensive foundational documents. It works with the Researcher to generate PRD, technical spec, test spec, agent spec, and individual TDD task files. Uses Socratic method (asks clarifying questions), then generates detailed, production-ready documentation.
+
+### Researcher (`@researcher`)
+
+**Role**: Lightweight Data Fetcher
+**Mode**: Subagent -- fast, focused
+
+A 30-60 second agent that fetches raw technical documentation from Context7 and web search. Used by the Architect during documentation generation and by Actor/Critic when they need to look up library APIs or best practices.
+
+## The Complete Workflow
+
+### Phase 1: Documentation Generation
+
+```
+User: "Build a REST API for task management"
+  |
+  v
+Architect: Asks clarifying questions
+  |
+  v
+Architect: Identifies libraries, spawns Researchers in parallel
+  |
+  v
+Researchers: Fetch docs for Fastify, JWT, Drizzle ORM, etc. (30-60s each)
+  |
+  v
+Architect: Synthesizes research, generates documents
+  |
+  v
+Output:
+  .context/prd.md           -- Product requirements (300-700 lines)
+  .context/spec/001-XXX.md  -- Technical specification (1200-15000+ lines)
+  .context/test/001-XXX.md  -- Test specification (500-5000+ lines)
+  .context/agent-spec.md    -- Abstract architectural principles
+  .context/tasks/TDD_001-XXX.md -- Individual TDD tasks (10-50 tasks)
+  .context/research/        -- Raw research findings per library
 ```
 
-Creates:
+### Phase 2: Adversarial Cooperation Loop
+
 ```
-your-project/
-├── .context/              # Foundational documents
-│   ├── prd.md            # Product Requirements Document
-│   ├── spec/             # Technical Specification (multi-file)
-│   │   ├── README.md     # Spec roadmap
-│   │   ├── 001.md        # Numbered spec files
-│   │   ├── 002.md
-│   │   └── TOC.md        # File→topic mapping
-│   ├── test/             # Test Specification (multi-file)
-│   │   ├── README.md     # Test strategy roadmap
-│   │   ├── 001.md        # Numbered test files
-│   │   ├── 002.md
-│   │   └── TOC.md        # File→topic mapping
-│   ├── research/         # Research findings (individual files)
-│   │   ├── TOC.md        # Research table of contents
-│   │   ├── fastify.md    # Individual research files
-│   │   ├── jwt.md
-│   │   └── ...
-│   └── agent-spec.md     # Agent principles
-├── .tdd/                 # Workflow state (gitignored)
-│   ├── state.json        # Current progress
-│   └── test-mapping.json # Test file mappings
-├── tasks/                # Individual TDD task files
-│   ├── TDD_001.md
-│   ├── TDD_002.md
-│   └── ...
-└── .gitignore            # Updated to ignore .tdd/
+For each task (TDD_001 -> TDD_XXX):
+
+  Orchestrator: Prepare Actor context (task file + base docs + critic feedback if retry)
+       |
+       v
+  Actor (fresh context): Read codebase -> Write failing tests -> Implement -> Refactor
+       |
+       v
+  Orchestrator: Prepare Critic context (task file + test scope ONLY -- no Actor reasoning)
+       |
+       v
+  Critic (fresh context): Run tests independently -> Evaluate code -> Issue verdict
+       |
+       v
+  APPROVED?
+    Yes -> Mark complete, next task
+    No  -> Retry with Critic feedback (max 3 attempts)
+       |
+       v
+  All tasks complete -> Working application with tests
 ```
 
-### 2. Generate Documentation
+**What makes this different from a single agent coding loop:**
 
-#### Using `/architect-full` (All at once)
-
-```bash
-> /architect-full "Your project description with key requirements"
-```
-
-The Architect will:
-1. Ask clarifying questions (scope, users, features, tech stack)
-2. Generate PRD (300-700 lines)
-3. Identify libraries needed
-4. Spawn researchers in parallel
-5. Synthesize research into individual files
-6. Generate technical spec (1200-15000+ lines across numbered files)
-7. Generate test spec (500-5000+ lines across numbered files)
-8. Generate agent spec (150-300 lines)
-9. Generate tasks (10-50 individual task files)
-
-#### Using Individual Commands (Step-by-step)
-
-```bash
-# 1. Generate PRD
-> /tdd/prd "Project description"
-
-# 2. Generate technical spec (with research)
-> /tdd/spec
-
-# 3. Generate test spec (with testing research)
-> /tdd/test-spec
-
-# 4. Generate agent principles
-> /tdd/agent-spec
-
-# 5. Generate task breakdown (with implementation research)
-> /tdd/tasks
-```
-
-### 3. Start Implementation
-
-```bash
-> /tdd-start
-```
-
-The Orchestrator will:
-1. Load workflow state from `.tdd/state.json`
-2. **Create a todo list in the UI** with all tasks (visible progress tracking)
-3. Get next task using `tdd_next` tool
-4. **Mark current task as "in progress"** in the todo list
-5. Invoke `@actor` with task context
-6. Actor implements using TDD (Red → Green → Refactor)
-7. Invoke `@critic` with handoff (no Actor reasoning)
-8. Process verdict and **update todo list**:
-   - **APPROVED**: Mark task as "completed", move to next
-   - **NOT APPROVED**: Keep as "in progress", retry with feedback (max 3 attempts)
-9. Update state and continue
-
-**Real-time visibility**: You'll see the todo list in the UI showing:
-- ✅ Completed tasks (green checkmarks)
-- 🔄 Current task being worked on (in progress)
-- ⏳ Pending tasks (not yet started)
-
-### 4. Monitor Progress
-
-```bash
-# Check overall status
-> /tdd-status
-
-# Get next task details
-> /tdd-next
-
-# View current state
-> tdd_state
-
-# View test mapping
-> cat .tdd/test-mapping.json
-```
+| Single Agent | Adversarial Cooperation |
+|---|---|
+| Writes and reviews its own code | Independent reviewer validates code |
+| Can declare its own success | Only the Critic can approve |
+| Context accumulates and degrades | Fresh context every invocation |
+| Self-assessment bias | Objective test-based validation |
+| Fails silently on edge cases | Critic specifically checks for gaps |
+| "Grades its own homework" | Thesis-antithesis-synthesis dialectic |
 
 ## Commands Reference
 
 ### Project Setup
 
-| Command | Description | Agent |
-|---------|-------------|-------|
-| `/tdd-init` | Initialize project structure | Tool |
-| `/tdd-status` | Check workflow progress | Tool |
+| Command | Description |
+|---------|-------------|
+| `/tdd-init` | Initialize project structure |
+| `/tdd-status` | Check workflow progress |
 
 ### Documentation Generation
 
@@ -606,153 +289,29 @@ The Orchestrator will:
 | `/tdd/test-spec` | Generate test spec | Architect |
 | `/tdd/agent-spec` | Generate agent principles | Architect |
 | `/tdd/tasks` | Generate task files | Architect |
+| `/tdd/research` | Research a library/technology | Researcher |
 
 ### Implementation
 
 | Command | Description | Agent |
 |---------|-------------|-------|
-| `/tdd-start` | Start/resume TDD workflow | Orchestrator |
+| `/tdd-start` | Start/resume adversarial cooperation loop | Orchestrator |
 | `@actor` | Invoke Actor directly | Actor |
 | `@critic` | Invoke Critic directly | Critic |
 | `@researcher` | Invoke Researcher directly | Researcher |
 
-### Tools
-
-| Tool | Description | Usage |
-|------|-------------|-------|
-| `tdd_init` | Initialize project | Called by `/tdd-init` |
-| `tdd_status` | Get workflow status | Called by `/tdd-status` |
-| `tdd_next` | Get next task | Called by Orchestrator |
-| `tdd_state` | Read/update state | Called by agents |
-
-## Project Structure
-
-### Task File Format
-
-Each task file (`tasks/TDD_*.md`) follows this structure:
-
-```yaml
----
-title: "Implement JWT authentication middleware"
-status: pending
-test_scope: |
-  - tests/unit/middleware/auth.test.ts
-  - tests/integration/auth/jwt.test.ts
-existing_code_context: |
-  - src/utils/jwt.ts - JWT utility functions to use
-  - src/types/auth.ts - Auth type definitions
-dependencies:
-  - TDD_001  # Database setup
-  - TDD_003  # User model
----
-
-# Task: Implement JWT Authentication Middleware
-
-## Objective
-Create Express middleware that validates JWT tokens and attaches user to request.
-
-## Requirements
-1. Extract token from Authorization header
-2. Validate token signature and expiration
-3. Attach decoded user to request object
-4. Return 401 for invalid/missing tokens
-5. Handle edge cases (malformed tokens, expired tokens)
-
-## Implementation Guidance
-
-**From research** (see `.context/research/jwt-authentication.md`):
-
-**Approach**: Use jsonwebtoken library with async verification
-
-**Key Steps**:
-1. Extract token from "Bearer {token}" format
-2. Use jwt.verify() with secret from environment
-3. Attach payload to req.user
-4. Handle JsonWebTokenError and TokenExpiredError
-
-**Code Pattern** (from research):
-```typescript
-// JWT middleware pattern
-export const authenticateJWT = async (req, res, next) => {
-  const token = req.headers.authorization?.split(' ')[1]
-  if (!token) return res.status(401).json({ error: 'No token' })
-
-  try {
-    const decoded = await jwt.verify(token, process.env.JWT_SECRET)
-    req.user = decoded
-    next()
-  } catch (err) {
-    if (err instanceof jwt.TokenExpiredError) {
-      return res.status(401).json({ error: 'Token expired' })
-    }
-    return res.status(401).json({ error: 'Invalid token' })
-  }
-}
-
-**Common Gotchas** (from research):
-- Don't forget to handle missing Authorization header
-- TokenExpiredError should return 401, not 500
-- Remember to use async/await with jwt.verify
-
-## Test-Driven Approach
-1. Write test for missing token → Should return 401
-2. Implement basic token extraction
-3. Write test for valid token → Should attach user to req
-4. Implement JWT verification
-5. Write test for expired token → Should return 401
-6. Add expiry handling
-7. Write test for malformed token → Should return 401
-8. Add error handling
-9. Refactor for clarity
-
-## Acceptance Criteria
-- [ ] Returns 401 when no token provided
-- [ ] Validates JWT signature correctly
-- [ ] Attaches decoded user to request.user
-- [ ] Returns 401 for expired tokens
-- [ ] Returns 401 for malformed tokens
-- [ ] All tests in scope pass
-- [ ] Follows JWT middleware pattern from research
-
-## Reference Documentation
-- See `.context/research/jwt-authentication.md` for JWT implementation patterns
-- See `.context/spec/004.md` for middleware specifications
-- See `.context/test/006.md` for middleware test patterns
-```
-
-### State File Format
-
-`.tdd/state.json` tracks workflow progress:
-
-```json
-{
-  "version": "1.0.0",
-  "project_type": "node",
-  "test_command": "npm test",
-  "workflow_phase": "in_progress",
-  "current_task": "TDD_005",
-  "current_attempt": 1,
-  "completed_tasks": ["TDD_001", "TDD_002", "TDD_003", "TDD_004"],
-  "failed_tasks": [],
-  "total_tasks": 30,
-  "last_critic_feedback": null,
-  "created_at": "2026-01-19T10:00:00.000Z",
-  "updated_at": "2026-01-19T11:30:00.000Z"
-}
-```
-
 ## Configuration
 
-Create `opencode-plus.json` in your project root for custom configuration:
+Create `opencode-adversarial-cooperation.json` in your project root:
 
 ```json
 {
   "models": {
-    "actor": "anthropic/claude-sonnet-4-20250514",
-    "critic": "anthropic/claude-sonnet-4-20250514",
-    "orchestrator": "anthropic/claude-sonnet-4-20250514",
-    "architect": "anthropic/claude-sonnet-4-20250514",
-    "researcher": "anthropic/claude-haiku-4-20250514"
+    "actor": "anthropic/claude-sonnet-4-6",
+    "critic": "anthropic/claude-opus-4-6",
+    "orchestrator": "anthropic/claude-sonnet-4-6",
+    "architect": "anthropic/claude-sonnet-4-6",
+    "researcher": "anthropic/claude-sonnet-4-6"
   },
   "thinking": {
     "critic": "high",
@@ -775,9 +334,7 @@ Create `opencode-plus.json` in your project root for custom configuration:
   },
   "prompts": {
     "actorAppend": "Additional instructions for Actor...",
-    "criticAppend": "Additional instructions for Critic...",
-    "architectAppend": "Additional instructions for Architect...",
-    "researcherAppend": "Additional instructions for Researcher..."
+    "criticAppend": "Additional instructions for Critic..."
   }
 }
 ```
@@ -1009,20 +566,29 @@ If tasks fail validation, review feedback:
 2. Verify test scope in task file matches actual tests
 3. Ensure test command in state.json is correct
 4. Run tests manually to verify
+Config file search order:
+1. `{project}/opencode-adversarial-cooperation.json` (highest priority)
+2. `{project}/.opencode/opencode-adversarial-cooperation.json`
+3. `~/.config/opencode/opencode-adversarial-cooperation.json` (global defaults)
 
 ## Additional Documentation
 
-For more detailed documentation, see the [docs/](./docs) folder:
+- **[Installation Guide](./docs/INSTALLATION.md)** -- Setup and symlink instructions
+- **[Agent Definitions](./docs/AGENTS.md)** -- Detailed agent documentation
+- **[Architecture Analysis](./docs/ARCHITECTURE_ANALYSIS.md)** -- System architecture deep dive
+- **[Architect Improvements](./docs/ARCHITECT_IMPROVEMENTS.md)** -- Documentation generation design
+- **[Multi-File Spec](./docs/MULTI_FILE_SPEC.md)** -- Numbered spec file approach
+- **[Multi-File Test](./docs/MULTI_FILE_TEST.md)** -- Numbered test file approach
+- **[Researcher Agent](./docs/RESEARCHER_AGENT.md)** -- Researcher agent design
+- **[Researcher Design](./docs/RESEARCHER_DESIGN.md)** -- Detailed researcher architecture
+- **[Researcher Usage](./docs/RESEARCHER_USAGE_PATTERNS.md)** -- How to use the researcher
 
-- **[Installation Guide](./docs/INSTALLATION.md)** - Detailed installation and setup instructions
-- **[Agent Definitions](./docs/AGENTS.md)** - Legacy agent documentation
-- **[Architecture Analysis](./docs/ARCHITECTURE_ANALYSIS.md)** - System architecture deep dive
-- **[Architect Improvements](./docs/ARCHITECT_IMPROVEMENTS.md)** - Documentation generation improvements
-- **[Multi-File Spec](./docs/MULTI_FILE_SPEC.md)** - Numbered spec file approach
-- **[Multi-File Test](./docs/MULTI_FILE_TEST.md)** - Numbered test file approach
-- **[Researcher Agent](./docs/RESEARCHER_AGENT.md)** - Researcher agent design
-- **[Researcher Design](./docs/RESEARCHER_DESIGN.md)** - Detailed researcher architecture
-- **[Researcher Usage](./docs/RESEARCHER_USAGE_PATTERNS.md)** - How to use the researcher
+## References
+
+- Block AI Research. ["Adversarial Cooperation in Code Synthesis."](https://block.xyz/documents/adversarial-cooperation-in-code-synthesis.pdf) December 2025.
+- [g3 -- Block's reference implementation](https://github.com/dhanji/g3)
+- [OpenCode Documentation](https://opencode.ai/docs)
+- [OpenCode Plugin Development](https://opencode.ai/docs/plugins/)
 
 ## Contributing
 
@@ -1034,7 +600,5 @@ MIT
 
 ## Links
 
-- [OpenCode Documentation](https://opencode.ai/docs)
-- [OpenCode Plugin Development](https://opencode.ai/docs/plugins/)
-- [GitHub Repository](https://github.com/kishb87/opencode-plus)
-- [Issue Tracker](https://github.com/kishb87/opencode-plus/issues)
+- [GitHub Repository](https://github.com/kishb87/opencode-adversarial-cooperation)
+- [Issue Tracker](https://github.com/kishb87/opencode-adversarial-cooperation/issues)

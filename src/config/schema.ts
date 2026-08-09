@@ -1,12 +1,12 @@
 import { z } from "zod"
 
 /**
- * Configuration schema for opencode-plus plugin
+ * Configuration schema for opencode-adversarial-cooperation plugin
  *
  * Users can customize via:
- * - opencode-plus.json (project root)
- * - .opencode/opencode-plus.json (project config dir)
- * - ~/.config/opencode/opencode-plus.json (global)
+ * - opencode-adversarial-cooperation.json (project root)
+ * - .opencode/opencode-adversarial-cooperation.json (project config dir)
+ * - ~/.config/opencode/opencode-adversarial-cooperation.json (global)
  */
 
 const ModelsSchema = z.object({
