@@ -205,7 +205,7 @@ ${dir}/
 
 Edit \`opencode-adversarial-cooperation.json\` to customize:
 - **Model assignments**: Uncomment and set model names for actor, critic, etc.
-- **Thinking levels**: Set per-agent levels (\`low\`, \`medium\`, \`high\`, or \`xhigh\`) for reasoning-capable models.
+- **Thinking levels**: Set per-agent levels (\`low\`, \`medium\`, \`high\`, \`xhigh\`, or \`max\`) for reasoning-capable models.
 - **Test command**: Override the default test command
 - **Workflow settings**: Adjust retries, auto-validate, etc.
 

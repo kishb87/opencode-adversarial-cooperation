@@ -339,7 +339,7 @@ Create `opencode-adversarial-cooperation.json` in your project root:
 }
 ```
 
-Thinking levels are configured per agent with `low`, `medium`, `high`, or `xhigh`.
+Thinking levels are configured per agent with `low`, `medium`, `high`, `xhigh`, or `max`.
 The plugin applies the setting as OpenCode's `reasoningEffort` option only when the
 selected model reports reasoning support. Otherwise, the setting is ignored.
 

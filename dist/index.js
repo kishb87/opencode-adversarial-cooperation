@@ -156,7 +156,7 @@ ${dir}/
 
 Edit \`opencode-adversarial-cooperation.json\` to customize:
 - **Model assignments**: Uncomment and set model names for actor, critic, etc.
-- **Thinking levels**: Set per-agent levels (\`low\`, \`medium\`, \`high\`, or \`xhigh\`) for reasoning-capable models.
+- **Thinking levels**: Set per-agent levels (\`low\`, \`medium\`, \`high\`, \`xhigh\`, or \`max\`) for reasoning-capable models.
 - **Test command**: Override the default test command
 - **Workflow settings**: Adjust retries, auto-validate, etc.
 
@@ -200,7 +200,13 @@ var ModelsSchema = z2.object({
   /** Model for Researcher agent (gathers documentation). If not specified, uses the current session model */
   researcher: z2.string().optional()
 });
-var ThinkingLevelSchema = z2.enum(["low", "medium", "high", "xhigh"]);
+var ThinkingLevelSchema = z2.enum([
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+  "max"
+]);
 var ThinkingSchema = z2.object({
   /** Thinking level for Actor requests, when its model supports reasoning */
   actor: ThinkingLevelSchema.optional(),

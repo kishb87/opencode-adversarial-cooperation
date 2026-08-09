@@ -19,6 +19,23 @@ describe("thinking configuration", () => {
     expect(config.thinking.actor).toBeUndefined()
   })
 
+  test("parses and applies max thinking effort", () => {
+    const config = parseConfig({
+      thinking: {
+        critic: "max",
+      },
+    })
+    const options: Record<string, unknown> = {}
+
+    applyThinkingLevel(
+      config.thinking.critic,
+      { capabilities: { reasoning: true } },
+      options
+    )
+
+    expect(options).toEqual({ reasoningEffort: "max" })
+  })
+
   test("rejects unsupported thinking levels", () => {
     expect(() =>
       parseConfig({
