@@ -57,6 +57,7 @@ export function mergeConfig(
 ): TDDConfig {
   return {
     models: { ...base.models, ...override.models },
+    thinking: { ...base.thinking, ...override.thinking },
     workflow: { ...base.workflow, ...override.workflow },
     documents: { ...base.documents, ...override.documents },
     features: { ...base.features, ...override.features },

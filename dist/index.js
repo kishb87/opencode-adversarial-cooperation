@@ -116,6 +116,7 @@ Run \`tdd_status\` to check current progress.`;
             // architect: "claude-3-opus",
             // researcher: "gpt-3.5-turbo",
           },
+          thinking: {},
           workflow: {
             testCommand: testCommands[projectType],
             tasksDir: ".context/tasks"
@@ -155,6 +156,7 @@ ${dir}/
 
 Edit \`opencode-plus.json\` to customize:
 - **Model assignments**: Uncomment and set model names for actor, critic, etc.
+- **Thinking levels**: Set per-agent levels (\`low\`, \`medium\`, \`high\`, or \`xhigh\`) for reasoning-capable models.
 - **Test command**: Override the default test command
 - **Workflow settings**: Adjust retries, auto-validate, etc.
 
@@ -197,6 +199,19 @@ var ModelsSchema = z2.object({
   architect: z2.string().optional(),
   /** Model for Researcher agent (gathers documentation). If not specified, uses the current session model */
   researcher: z2.string().optional()
+});
+var ThinkingLevelSchema = z2.enum(["low", "medium", "high", "xhigh"]);
+var ThinkingSchema = z2.object({
+  /** Thinking level for Actor requests, when its model supports reasoning */
+  actor: ThinkingLevelSchema.optional(),
+  /** Thinking level for Critic requests, when its model supports reasoning */
+  critic: ThinkingLevelSchema.optional(),
+  /** Thinking level for Orchestrator requests, when its model supports reasoning */
+  orchestrator: ThinkingLevelSchema.optional(),
+  /** Thinking level for Architect requests, when its model supports reasoning */
+  architect: ThinkingLevelSchema.optional(),
+  /** Thinking level for Researcher requests, when its model supports reasoning */
+  researcher: ThinkingLevelSchema.optional()
 });
 var WorkflowSchema = z2.object({
   /** Maximum retry attempts before escalating */
@@ -252,6 +267,10 @@ var TDDConfigSchema = z2.object({
   // =========================================
   models: ModelsSchema.optional(),
   // =========================================
+  // AGENT THINKING LEVEL OVERRIDES
+  // =========================================
+  thinking: ThinkingSchema.optional(),
+  // =========================================
   // WORKFLOW SETTINGS
   // =========================================
   workflow: WorkflowSchema.partial().optional(),
@@ -270,6 +289,7 @@ var TDDConfigSchema = z2.object({
 });
 var defaultConfig = {
   models: ModelsSchema.parse({}),
+  thinking: ThinkingSchema.parse({}),
   workflow: WorkflowSchema.parse({}),
   documents: DocumentsSchema.parse({}),
   features: FeaturesSchema.parse({}),
@@ -279,6 +299,7 @@ function parseConfig(raw) {
   const parsed = TDDConfigSchema.parse(raw);
   return {
     models: ModelsSchema.parse(parsed.models ?? {}),
+    thinking: ThinkingSchema.parse(parsed.thinking ?? {}),
     workflow: WorkflowSchema.parse(parsed.workflow ?? {}),
     documents: DocumentsSchema.parse(parsed.documents ?? {}),
     features: FeaturesSchema.parse(parsed.features ?? {}),
@@ -3155,6 +3176,19 @@ async function persistState($, directory, isError = false) {
   }
 }
 
+// src/config/thinking.ts
+function applyThinkingLevel(thinkingLevel, model, options) {
+  if (!thinkingLevel || !model.capabilities.reasoning) return;
+  options.reasoningEffort = thinkingLevel;
+}
+function createThinkingParamsHook(thinking) {
+  return async (input, output) => {
+    if (!Object.prototype.hasOwnProperty.call(thinking, input.agent)) return;
+    const thinkingLevel = thinking[input.agent];
+    applyThinkingLevel(thinkingLevel, input.model, output.options);
+  };
+}
+
 // src/index.ts
 var TDDPlugin = async (ctx) => {
   const { client, $, directory, worktree } = ctx;
@@ -3182,6 +3216,10 @@ var TDDPlugin = async (ctx) => {
         researcher: researcherAgent(config)
       };
     },
+    // =========================================
+    // MODEL PARAMETER OVERRIDES
+    // =========================================
+    "chat.params": createThinkingParamsHook(config.thinking),
     // =========================================
     // EVENT HOOKS
     // =========================================

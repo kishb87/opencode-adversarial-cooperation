@@ -754,6 +754,10 @@ Create `opencode-plus.json` in your project root for custom configuration:
     "architect": "anthropic/claude-sonnet-4-20250514",
     "researcher": "anthropic/claude-haiku-4-20250514"
   },
+  "thinking": {
+    "critic": "high",
+    "orchestrator": "medium"
+  },
   "workflow": {
     "maxRetries": 3,
     "testCommand": "npm test"
@@ -777,6 +781,10 @@ Create `opencode-plus.json` in your project root for custom configuration:
   }
 }
 ```
+
+Thinking levels are configured per agent with `low`, `medium`, `high`, or `xhigh`.
+The plugin applies the setting as OpenCode's `reasoningEffort` option only when the
+selected model reports reasoning support. Otherwise, the setting is ignored.
 
 ## Examples
 

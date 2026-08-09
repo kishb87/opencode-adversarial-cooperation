@@ -30,6 +30,7 @@ import { researcherAgent } from "./agents/researcher"
 import { createTestTrackerHook } from "./hooks/test-tracker"
 import { createStatePersistHook } from "./hooks/state-persist"
 import { loadConfig } from "./config/loader"
+import { createThinkingParamsHook } from "./config/thinking"
 
 export const TDDPlugin: Plugin = async (ctx) => {
   const { client, $, directory, worktree } = ctx
@@ -76,6 +77,11 @@ export const TDDPlugin: Plugin = async (ctx) => {
         researcher: researcherAgent(config),
       }
     },
+
+    // =========================================
+    // MODEL PARAMETER OVERRIDES
+    // =========================================
+    "chat.params": createThinkingParamsHook(config.thinking),
 
     // =========================================
     // EVENT HOOKS

@@ -164,6 +164,7 @@ Run \`tdd_status\` to check current progress.`
               // architect: "claude-3-opus",
               // researcher: "gpt-3.5-turbo",
             },
+            thinking: {},
             workflow: {
               testCommand: testCommands[projectType],
               tasksDir: ".context/tasks",
@@ -204,6 +205,7 @@ ${dir}/
 
 Edit \`opencode-plus.json\` to customize:
 - **Model assignments**: Uncomment and set model names for actor, critic, etc.
+- **Thinking levels**: Set per-agent levels (\`low\`, \`medium\`, \`high\`, or \`xhigh\`) for reasoning-capable models.
 - **Test command**: Override the default test command
 - **Workflow settings**: Adjust retries, auto-validate, etc.
 

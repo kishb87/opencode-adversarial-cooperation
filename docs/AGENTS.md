@@ -172,6 +172,23 @@ This ensures unbiased validation based purely on objective test results.
 }
 ```
 
+### Thinking Level Overrides
+
+Thinking levels are configured per agent. OpenCode receives the setting only when
+the selected model supports reasoning; otherwise it is ignored.
+
+```json
+{
+  "models": {
+    "critic": "openai/gpt-5"
+  },
+  "thinking": {
+    "critic": "high",
+    "orchestrator": "medium"
+  }
+}
+```
+
 ### Prompt Customization
 
 ```json

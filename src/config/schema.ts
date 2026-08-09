@@ -22,6 +22,21 @@ const ModelsSchema = z.object({
   researcher: z.string().optional(),
 })
 
+export const ThinkingLevelSchema = z.enum(["low", "medium", "high", "xhigh"])
+
+export const ThinkingSchema = z.object({
+  /** Thinking level for Actor requests, when its model supports reasoning */
+  actor: ThinkingLevelSchema.optional(),
+  /** Thinking level for Critic requests, when its model supports reasoning */
+  critic: ThinkingLevelSchema.optional(),
+  /** Thinking level for Orchestrator requests, when its model supports reasoning */
+  orchestrator: ThinkingLevelSchema.optional(),
+  /** Thinking level for Architect requests, when its model supports reasoning */
+  architect: ThinkingLevelSchema.optional(),
+  /** Thinking level for Researcher requests, when its model supports reasoning */
+  researcher: ThinkingLevelSchema.optional(),
+})
+
 const WorkflowSchema = z.object({
   /** Maximum retry attempts before escalating */
   maxRetries: z.number().min(1).max(10).default(3),
@@ -81,6 +96,11 @@ export const TDDConfigSchema = z.object({
   models: ModelsSchema.optional(),
 
   // =========================================
+  // AGENT THINKING LEVEL OVERRIDES
+  // =========================================
+  thinking: ThinkingSchema.optional(),
+
+  // =========================================
   // WORKFLOW SETTINGS
   // =========================================
   workflow: WorkflowSchema.partial().optional(),
@@ -103,6 +123,7 @@ export const TDDConfigSchema = z.object({
 
 export type TDDConfig = {
   models: z.infer<typeof ModelsSchema>
+  thinking: z.infer<typeof ThinkingSchema>
   workflow: z.infer<typeof WorkflowSchema>
   documents: z.infer<typeof DocumentsSchema>
   features: z.infer<typeof FeaturesSchema>
@@ -114,6 +135,7 @@ export type TDDConfig = {
  */
 export const defaultConfig: TDDConfig = {
   models: ModelsSchema.parse({}),
+  thinking: ThinkingSchema.parse({}),
   workflow: WorkflowSchema.parse({}),
   documents: DocumentsSchema.parse({}),
   features: FeaturesSchema.parse({}),
@@ -127,6 +149,7 @@ export function parseConfig(raw: unknown): TDDConfig {
   const parsed = TDDConfigSchema.parse(raw)
   return {
     models: ModelsSchema.parse(parsed.models ?? {}),
+    thinking: ThinkingSchema.parse(parsed.thinking ?? {}),
     workflow: WorkflowSchema.parse(parsed.workflow ?? {}),
     documents: DocumentsSchema.parse(parsed.documents ?? {}),
     features: FeaturesSchema.parse(parsed.features ?? {}),
