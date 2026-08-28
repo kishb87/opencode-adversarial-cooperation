@@ -45,7 +45,7 @@ export const ThinkingSchema = z.object({
 
 const WorkflowSchema = z.object({
   /** Maximum retry attempts before escalating */
-  maxRetries: z.number().min(1).max(10).default(3),
+  maxRetries: z.number().min(1).max(10).default(7),
   /** Automatically run Critic validation after Actor completes */
   autoValidate: z.boolean().default(true),
   /** Test command to run (supports npm, pnpm, yarn, bun) */
