@@ -123,7 +123,7 @@ Move to next task and mark as "in_progress"
 **After max retries exceeded**:
 \`\`\`
 Keep task as "in_progress" (it's blocked, not completed)
-Report to user: "Task TDD_X blocked after 3 attempts"
+Report to user: "Task TDD_X blocked after ${config.workflow?.maxRetries || 3} attempts"
 \`\`\`
 
 **Benefits**:
